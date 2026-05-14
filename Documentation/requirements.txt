@@ -1,0 +1,84 @@
+1. Introduction and Brief Description of the System
+A web-based Human Resource Management System (HRMS) designed to digitize and automate core HR operations for small and medium-sized enterprises (SMEs). It replaces manual, fragmented processes with a unified platform for HR managers, payroll officers, recruiters, and employees.
+The system reduces administrative overhead, minimizes errors, and improves employee satisfaction through centralized data, automated workflows, and a self-service portal. It is built as a lightweight, affordable alternative to enterprise solutions such as Workday or SAP SuccessFactors.
+
+
+2. System Functionality
+The HRMS provides the following core functional modules:
+2.1  Employee Data Management
+Maintains comprehensive digital records for all employees including personal details, employment history, qualifications, emergency contacts, and documents.
+2.2  Recruitment & Applicant Tracking
+Manages job postings, receives and reviews applications, schedules interviews, and tracks candidates through the hiring pipeline.
+2.3  Payroll Automation
+Calculates salaries, applies deductions (taxes, insurance), processes bonuses, generates payslips, and maintains payroll history.
+2.4  Attendance & Leave Management
+Tracks daily attendance, manages leave requests and approvals, and supports integration with biometric attendance devices.
+2.5  Performance Monitoring & Appraisals
+Sets performance goals, conducts periodic evaluations, records appraisal results, and tracks employee growth over time.
+2.6  Training & Development Tracking
+Schedules training sessions, assigns employees to programs, and tracks certifications and skill development progress.
+2.7  Compliance Management
+Ensures adherence to labor laws and company policies by maintaining compliance records and generating required regulatory reports.
+2.8  Employee Self-Service Portal
+Allows employees to view and update personal information, download payslips, apply for leave, and track their own performance metrics.
+2.9  Role-Based Access Control (RBAC)
+Restricts or grants access to system features based on the user's role (e.g., HR Manager, Employee, Admin).
+
+2.10  Reports & Dashboard
+Provides management with visual dashboards and exportable reports on headcount, payroll summaries, leave balances, and performance trends.
+3. Users of the System
+The following user roles interact with the HRMS. Each role has distinct permissions and responsibilities within the system. These roles were identified by reviewing an existing HR system from a firm where a team member completed an internship.
+
+User Role	Responsibilities & Permissions
+HR Manager	Oversees all HR operations. Can manage employee records, approve leave requests, initiate recruitment, review performance appraisals, and generate HR reports.
+Payroll Officer	Responsible for salary processing, managing deductions and bonuses, generating payslips, and maintaining payroll records.
+Employee	Accesses the self-service portal to view payslips, apply for leave, update personal information, and view performance records.
+Recruiter	Manages job postings, reviews and filters applications, schedules interviews, and updates candidate statuses in the hiring pipeline.
+Compliance Officer	Monitors adherence to labor laws and internal policies. Generates compliance reports and manages regulatory documentation.
+Training Coordinator	Schedules and manages employee training programs, assigns employees to courses, and tracks certification and skill progress.
+IT Administrator	Manages system users, configures roles and permissions, maintains the application, and handles security and backup.
+Department Manager	Reviews team member performance, approves appraisals, and monitors departmental HR metrics.
+Finance Officer	Verifies payroll data, oversees expense reporting, and cross-references HR data with financial records.
+CEO / Top Management	Has read-only access to high-level HR dashboards, overall headcount summaries, and strategic HR metrics.
+
+
+4. Technologies Used
+The HRMS will be implemented as a full-stack web application using the following technologies:
+
+4.1  Front-End
+•	HTML5 — Provides the structural markup for all web pages and UI components.
+•	CSS3 — Handles styling, layout, and responsive design across devices.
+•	JavaScript (ES6+) — Implements client-side logic, form validation, and dynamic UI interactions.
+
+4.2  Back-End
+•	Node.js — Server-side JavaScript runtime that handles HTTP requests, business logic, and API routing.
+•	Express.js — Lightweight web framework for Node.js used to build RESTful API endpoints and manage middleware.
+
+4.3  Database
+•	MySQL — Relational database management system used to store all structured HR data including employee records, payroll, attendance logs, and audit trails.
+SQL will be used for all database operations, including queries, stored procedures, triggers, and views, in strict compliance with the project requirements.
+
+5. Scope of the System
+•	Web-based access for all authorized user roles via a browser.
+•	Complete employee lifecycle management from onboarding to offboarding.
+•	Automated payroll calculation, including deductions, bonuses, and payslip generation.
+•	Attendance tracking with support for manual entry and biometric device integration.
+•	Leave request submission, approval workflows, and balance tracking.
+•	Performance appraisal cycles with goal setting and evaluation forms.
+•	Recruitment pipeline management from job posting to offer letter.
+•	Training session management and employee certification tracking.
+•	Compliance documentation and report generation.
+•	Role-based access control (RBAC) with customizable permission levels.
+•	Administrative dashboards with key HR metrics and visual analytics.
+
+
+6. Assumptions
+The following assumptions are made during the design and planning phase of this project:
+
+•	All users will have access to a modern web browser and a stable internet connection.
+•	The organization using the system has a defined employee hierarchy and role structure.
+•	Employee data entered into the system is assumed to be accurate and verified by HR staff.
+•	Payroll rules such as tax rates, deduction types, and bonus structures will be configured by the HR Manager or Payroll Officer during system setup.
+•	The system will be deployed on a local server or cloud environment with MySQL installed; database configuration is assumed to be handled by the IT Administrator.
+•	Biometric device integration, if used, assumes the device exports attendance data in a standard CSV or API format compatible with the system.
+•	The project scope is limited to a working prototype suitable for a small to medium-sized enterprise and may require further scaling for large organizations.

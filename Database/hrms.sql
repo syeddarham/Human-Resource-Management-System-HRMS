@@ -2,7 +2,9 @@ CREATE DATABASE hrms;
 USE hrms;
 
 
--- MODULE 1: CORE TABLES
+-- PHASE 1: AUTHENTICATION + CORE MASTER DATA
+-- Build the login foundation first, then layer each business module on top.
+
 CREATE TABLE JOB (
     job_id INT PRIMARY KEY AUTO_INCREMENT,
     job_title VARCHAR(100),
@@ -30,6 +32,7 @@ CREATE TABLE EMPLOYEE (
     department_id INT,
     job_id INT,
     manager_id INT,
+    UNIQUE (email),
     FOREIGN KEY (department_id) REFERENCES DEPARTMENT(department_id),
     FOREIGN KEY (job_id) REFERENCES JOB(job_id),
     FOREIGN KEY (manager_id) REFERENCES EMPLOYEE(employee_id)
@@ -61,7 +64,11 @@ CREATE TABLE EMPLOYEE_DOCUMENT (
 CREATE TABLE APPLICANT (
     applicant_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100),
-    email VARCHAR(100)
+    email VARCHAR(100),
+    phone VARCHAR(20),
+    current_title VARCHAR(100),
+    status VARCHAR(20),
+    UNIQUE (email)
 );
 
 CREATE TABLE JOB_POSTING (
@@ -104,6 +111,7 @@ CREATE TABLE INTERVIEW (
 -- MODULE 3: PAYROLL
 CREATE TABLE PAYROLL_PERIOD (
     period_id INT PRIMARY KEY AUTO_INCREMENT,
+    company_id INT DEFAULT NULL,
     start_date DATE,
     end_date DATE,
     status VARCHAR(20)
@@ -263,13 +271,15 @@ CREATE TABLE COMPLIANCE_RECORD (
 CREATE TABLE ROLE (
     role_id INT PRIMARY KEY AUTO_INCREMENT,
     role_name VARCHAR(50),
-    description TEXT
+    description TEXT,
+    UNIQUE (role_name)
 );
 
 CREATE TABLE PERMISSION (
     permission_id INT PRIMARY KEY AUTO_INCREMENT,
     module_name VARCHAR(50),
-    action VARCHAR(50)
+    action VARCHAR(50),
+    UNIQUE (module_name, action)
 );
 
 CREATE TABLE ROLE_PERMISSION (
@@ -287,9 +297,19 @@ CREATE TABLE USER_ACCOUNT (
     password_hash VARCHAR(255),
     role_id INT,
     is_active BOOLEAN,
+    must_change_password BOOLEAN DEFAULT FALSE,
+    failed_login_attempts INT DEFAULT 0,
+    last_login_at DATETIME,
+    password_changed_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE (username),
     FOREIGN KEY (employee_id) REFERENCES EMPLOYEE(employee_id),
     FOREIGN KEY (role_id) REFERENCES ROLE(role_id)
 );
+
+ALTER TABLE JOB_POSTING
+ADD FOREIGN KEY (created_by) REFERENCES USER_ACCOUNT(user_id);
 
 
 -- MODULE 10: REPORTS

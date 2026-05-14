@@ -7,6 +7,8 @@ const outfit = Outfit({
   subsets: ["latin"],
 });
 
+import { Toaster } from 'react-hot-toast';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -16,7 +18,10 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${outfit.className} dark:bg-gray-900`}>
         <ThemeProvider>
-          <SidebarProvider>{children}</SidebarProvider>
+          <SidebarProvider>
+            {children}
+            <Toaster position="top-right" />
+          </SidebarProvider>
         </ThemeProvider>
       </body>
     </html>
