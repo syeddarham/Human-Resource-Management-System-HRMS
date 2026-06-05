@@ -144,7 +144,7 @@ CREATE TABLE PAYSLIP_DEDUCTION (
 
 CREATE TABLE BONUS (
     bonus_id INT PRIMARY KEY AUTO_INCREMENT,
-    employee_id INT,
+    employee_id INT,    
     period_id INT,
     bonus_type VARCHAR(50),
     amount DECIMAL(10,2),

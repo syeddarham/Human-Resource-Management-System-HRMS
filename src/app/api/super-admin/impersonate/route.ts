@@ -14,7 +14,14 @@ export async function POST(request: Request) {
   }
 
   const session = verifyAuthToken(token);
-  if (!session || session.roleName !== "Super Admin") {
+  const isSuperAdmin =
+    session &&
+    (session.roleName === "Super Admin" ||
+      session.roleName === "super admin" ||
+      session.roleName === "SuperAdmin" ||
+      session.roleId === 4);
+
+  if (!isSuperAdmin) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 

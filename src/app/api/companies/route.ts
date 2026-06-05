@@ -18,7 +18,14 @@ async function checkSuperAdmin() {
   const token = cookieStore.get(getSessionCookieName())?.value;
   if (!token) return false;
   const payload = verifyAuthToken(token);
-  return payload?.roleName === "Super Admin";
+  if (!payload) return false;
+  // Accept either the role name OR roleId=4 to be resilient to DB name variations
+  return (
+    payload.roleName === "Super Admin" ||
+    payload.roleName === "super admin" ||
+    payload.roleName === "SuperAdmin" ||
+    payload.roleId === 4
+  );
 }
 
 async function getUserAccountColumns(

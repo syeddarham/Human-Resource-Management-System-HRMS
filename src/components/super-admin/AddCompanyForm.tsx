@@ -11,11 +11,13 @@ export default function AddCompanyForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
     setErrorMessage("");
+    setSuccessMessage("");
 
     const formData = new FormData(event.currentTarget);
     const companyName = String(formData.get("companyName") ?? "").trim();
@@ -23,6 +25,18 @@ export default function AddCompanyForm() {
     const lastName = String(formData.get("lastName") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
+
+    // Client-side validation
+    if (!companyName || !firstName || !lastName || !email || !password) {
+      setErrorMessage("All fields are required.");
+      setIsSubmitting(false);
+      return;
+    }
+    if (password.length < 8) {
+      setErrorMessage("Password must be at least 8 characters.");
+      setIsSubmitting(false);
+      return;
+    }
 
     try {
       const response = await fetch("/api/companies", {
@@ -33,17 +47,33 @@ export default function AddCompanyForm() {
         body: JSON.stringify({ companyName, firstName, lastName, email, password }),
       });
 
-      const result = (await response.json()) as { message?: string };
+      let result: { message?: string } = {};
+      try {
+        result = await response.json();
+      } catch {
+        // non-JSON response
+      }
 
-      if (!response.ok) {
-        setErrorMessage(result.message ?? "Unable to create company.");
+      if (response.status === 401) {
+        setErrorMessage(
+          "Unauthorized: You must be logged in as a Super Admin to create companies. " +
+          (result.message ?? "")
+        );
         return;
       }
 
-      router.push("/super-admin/companies?success=1");
-      router.refresh();
+      if (!response.ok) {
+        setErrorMessage(result.message ?? `Error ${response.status}: Unable to create company.`);
+        return;
+      }
+
+      setSuccessMessage("Company created successfully! Redirecting...");
+      setTimeout(() => {
+        router.push("/super-admin/companies?success=1");
+        router.refresh();
+      }, 1000);
     } catch (error) {
-      setErrorMessage("Unable to create right now.");
+      setErrorMessage("Network error — unable to reach the server. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -102,7 +132,7 @@ export default function AddCompanyForm() {
             <div className="relative">
               <Input
                 name="password"
-                placeholder="Temporary password"
+                placeholder="Temporary password (min 8 chars)"
                 type={showPassword ? "text" : "password"}
               />
               <span
@@ -117,13 +147,23 @@ export default function AddCompanyForm() {
               </span>
             </div>
           </div>
+
+          {/* Error message */}
           {errorMessage && (
             <div className="rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400">
               {errorMessage}
             </div>
           )}
+
+          {/* Success message */}
+          {successMessage && (
+            <div className="rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700 dark:border-success-500/30 dark:bg-success-500/10 dark:text-success-400">
+              {successMessage}
+            </div>
+          )}
+
           <div>
-            <Button className="w-full" size="sm" disabled={isSubmitting}>
+            <Button className="w-full" size="sm" disabled={isSubmitting} type="submit">
               {isSubmitting ? "Creating..." : "Create Company"}
             </Button>
           </div>

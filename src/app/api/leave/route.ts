@@ -16,10 +16,7 @@ export async function GET(request: Request) {
 
   const connection = await pool.getConnection();
   try {
-    // ─── SUBQUERY USE-CASE ──────────────────────────────────────────────────
-    // When report=no-pending-leave, we return employees who have NO pending
-    // leave requests. This uses a correlated subquery (NOT IN) to identify
-    // employees absent from the pending-leave set.
+
     if (report === "no-pending-leave") {
       const [rows] = await connection.query<any[]>(
         `SELECT e.employee_id,
@@ -40,7 +37,6 @@ export async function GET(request: Request) {
       );
       return NextResponse.json(rows);
     }
-    // ────────────────────────────────────────────────────────────────────────
 
     let query = `SELECT l.leave_id,
                 l.employee_id,
@@ -56,7 +52,7 @@ export async function GET(request: Request) {
          JOIN employee e ON e.employee_id = l.employee_id
          LEFT JOIN company_type ct ON ct.type_id = l.leave_type_id
          WHERE l.company_id = ?`;
-    
+
     const params: any[] = [companyId];
 
     if (session.roleId === 7) {

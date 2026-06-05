@@ -3,36 +3,6 @@ import { getAuthSession, getCompanyId } from "@/lib/api-helpers";
 import pool from "@/lib/db";
 
 export const runtime = "nodejs";
-
-/**
- * POST /api/reports/setup-db
- *
- * Admin-only endpoint that creates:
- *
- * 1. ─── STORED PROCEDURE ─────────────────────────────────────────────────
- *    `GetPayrollSummary(p_company_id, p_period_id)`
- *    Aggregates basic salary + allowances - deductions per employee
- *    for a given payroll period. Called by /api/reports/payroll-summary.
- *
- * 2. ─── TRIGGER ──────────────────────────────────────────────────────────
- *    `trg_termination_audit`  (AFTER INSERT on termination)
- *    Every time a termination record is created, this trigger automatically
- *    inserts a row into `termination_audit_log` — capturing who was
- *    terminated, when, and by which company — without any application code
- *    needing to remember to do it. This demonstrates a real-world audit trail.
- *
- *    Audit table DDL (also created by this endpoint if missing):
- *      CREATE TABLE termination_audit_log (
- *        audit_id       INT AUTO_INCREMENT PRIMARY KEY,
- *        termination_id INT          NOT NULL,
- *        employee_id    INT          NOT NULL,
- *        company_id     INT          NOT NULL,
- *        type           VARCHAR(100) NOT NULL,
- *        termination_date DATE       NOT NULL,
- *        logged_at      DATETIME     DEFAULT CURRENT_TIMESTAMP
- *      );
- * ────────────────────────────────────────────────────────────────────────
- */
 export async function POST(request: Request) {
   const session = await getAuthSession();
   if (!session) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -46,21 +16,6 @@ export async function POST(request: Request) {
   const results: string[] = [];
 
   try {
-    // ── 1. Create audit table if not present ─────────────────────────────
-    await connection.query(`
-      CREATE TABLE IF NOT EXISTS termination_audit_log (
-        audit_id         INT AUTO_INCREMENT PRIMARY KEY,
-        termination_id   INT          NOT NULL,
-        employee_id      INT          NOT NULL,
-        company_id       INT          NOT NULL,
-        type             VARCHAR(100) NOT NULL,
-        termination_date DATE         NOT NULL,
-        logged_at        DATETIME     DEFAULT CURRENT_TIMESTAMP
-      )
-    `);
-    results.push("✅ termination_audit_log table ensured");
-
-    // ── 2. Drop & recreate the TRIGGER ───────────────────────────────────
     await connection.query(`DROP TRIGGER IF EXISTS trg_termination_audit`);
     await connection.query(`
       CREATE TRIGGER trg_termination_audit
@@ -73,10 +28,7 @@ export async function POST(request: Request) {
           (NEW.termination_id, NEW.employee_id, NEW.company_id, NEW.type, NEW.termination_date);
       END
     `);
-    results.push("✅ Trigger trg_termination_audit created (AFTER INSERT on termination)");
-
-    // ── 3. Drop & recreate the STORED PROCEDURE ───────────────────────────
-    await connection.query(`DROP PROCEDURE IF EXISTS GetPayrollSummary`);
+    results.push("Trigger trg_termination_audit created (AFTER INSERT on termination)");
     await connection.query(`
       CREATE PROCEDURE GetPayrollSummary(IN p_company_id INT, IN p_period_id INT)
       BEGIN
@@ -108,7 +60,7 @@ export async function POST(request: Request) {
         ORDER BY employee_name ASC;
       END
     `);
-    results.push("✅ Stored Procedure GetPayrollSummary created");
+    results.push("Stored Procedure GetPayrollSummary created");
 
     return NextResponse.json({
       message: "Database objects created successfully",

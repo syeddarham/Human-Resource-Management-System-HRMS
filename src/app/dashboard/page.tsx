@@ -9,13 +9,6 @@ export default async function DashboardPage() {
   const token = cookieStore.get(getSessionCookieName())?.value;
   const session = token ? verifyAuthToken(token) : null;
 
-  const stats = [
-    { label: "Total Employees", value: "—", color: "bg-blue-50 dark:bg-blue-500/10", iconColor: "text-blue-600" },
-    { label: "On Leave Today", value: "—", color: "bg-amber-50 dark:bg-amber-500/10", iconColor: "text-amber-600" },
-    { label: "Open Positions", value: "—", color: "bg-purple-50 dark:bg-purple-500/10", iconColor: "text-purple-600" },
-    { label: "Payroll This Month", value: "—", color: "bg-green-50 dark:bg-green-500/10", iconColor: "text-green-600" },
-  ];
-
   const modules = [
     { name: "Employees", desc: "Employee profiles and org structure", href: "/dashboard/employees" },
     { name: "Attendance", desc: "Daily attendance tracking", href: "/dashboard/attendance" },
@@ -47,23 +40,6 @@ export default async function DashboardPage() {
           Here&apos;s what&apos;s happening in your company today.
         </p>
       </div>
-
-      {/* Stats Row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className={`rounded-2xl ${stat.color} border border-gray-100 dark:border-white/[0.05] p-5 flex items-center gap-4`}
-          >
-            <div className={`h-10 w-10 rounded-lg ${stat.iconColor} bg-white/60 dark:bg-white/[0.08]`} />
-            <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{stat.label}</p>
-              <p className="text-2xl font-bold text-gray-800 dark:text-white mt-0.5">{stat.value}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
       {/* Module Overview */}
       <ComponentCard
         title="HRMS Modules"
@@ -80,7 +56,6 @@ export default async function DashboardPage() {
                 <span className="font-semibold text-gray-800 dark:text-white text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                   {mod.name}
                 </span>
-                <Badge color="success" size="sm">Ready</Badge>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{mod.desc}</p>
             </a>

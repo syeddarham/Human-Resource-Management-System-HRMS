@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Badge from "@/components/ui/badge/Badge";
 import {
   Table,
   TableBody,
@@ -26,8 +25,36 @@ export default function CompanyTable() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const router = useRouter();
   const [isImpersonating, setIsImpersonating] = useState<number | null>(null);
+
+  // Delete confirmation state
+  const [deleteTarget, setDeleteTarget] = useState<Company | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const fetchCompanies = async () => {
+    try {
+      setErrorMessage(null);
+      const response = await fetch("/api/companies");
+      if (response.ok) {
+        const data = await response.json();
+        setCompanies(data);
+      } else {
+        const errorData = await response.json().catch(() => ({ message: "Unable to load companies." }));
+        setErrorMessage(errorData.message || "Unable to load companies.");
+      }
+    } catch (error) {
+      console.error("Failed to fetch companies", error);
+      setErrorMessage("Network error while loading companies.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCompanies();
+  }, []);
 
   const handleLogin = async (companyId: number) => {
     try {
@@ -41,45 +68,58 @@ export default function CompanyTable() {
         router.push("/dashboard");
       } else {
         const error = await res.json();
-        alert(error.message || "Failed to login to company");
+        setErrorMessage(error.message || "Failed to login to company");
       }
     } catch (error) {
       console.error("Impersonation failed:", error);
-      alert("An error occurred while logging in.");
+      setErrorMessage("An error occurred while logging in.");
     } finally {
       setIsImpersonating(null);
     }
   };
 
-  useEffect(() => {
-    async function fetchCompanies() {
-      try {
-        setErrorMessage(null);
-        const response = await fetch("/api/companies");
-        if (response.ok) {
-          const data = await response.json();
-          setCompanies(data);
-        } else {
-          const errorData = await response.json().catch(() => ({ message: "Unable to load companies." }));
-          setErrorMessage(errorData.message || "Unable to load companies.");
-        }
-      } catch (error) {
-        console.error("Failed to fetch companies", error);
-        setErrorMessage("Network error while loading companies.");
-      } finally {
-        setIsLoading(false);
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    setErrorMessage(null);
+
+    try {
+      const res = await fetch(`/api/companies/${deleteTarget.company_id}`, {
+        method: "DELETE",
+      });
+
+      if (res.ok) {
+        setSuccessMessage(`"${deleteTarget.company_name}" has been removed.`);
+        setDeleteTarget(null);
+        await fetchCompanies();
+        setTimeout(() => setSuccessMessage(null), 4000);
+      } else {
+        const err = await res.json().catch(() => ({ message: "Delete failed" }));
+        setErrorMessage(err.message || "Failed to delete company.");
+        setDeleteTarget(null);
       }
+    } catch {
+      setErrorMessage("Network error while deleting company.");
+      setDeleteTarget(null);
+    } finally {
+      setIsDeleting(false);
     }
-    fetchCompanies();
-  }, []);
+  };
 
   return (
     <div className="space-y-4">
+      {/* Feedback Messages */}
       {errorMessage && (
         <div className="px-4 py-3 rounded-lg bg-error-50 dark:bg-error-500/10 border border-error-200 dark:border-error-500/20 text-error-600 dark:text-error-400 text-sm font-medium">
-           {errorMessage}
+          {errorMessage}
         </div>
       )}
+      {successMessage && (
+        <div className="px-4 py-3 rounded-lg bg-success-50 dark:bg-success-500/10 border border-success-200 dark:border-success-500/20 text-success-700 dark:text-success-400 text-sm font-medium">
+          {successMessage}
+        </div>
+      )}
+
       <div className="flex justify-end mb-4">
         <Link href="/super-admin/companies/add">
           <Button size="sm">Add New Company</Button>
@@ -101,8 +141,8 @@ export default function CompanyTable() {
                   <TableCell isHeader className="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400">
                     Created At
                   </TableCell>
-                  <TableCell isHeader className="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400">
-                    Action
+                  <TableCell isHeader className="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400 text-right">
+                    Actions
                   </TableCell>
                 </TableRow>
               </TableHeader>
@@ -129,15 +169,25 @@ export default function CompanyTable() {
                       <TableCell className="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
                         {new Date(company.created_at).toLocaleDateString()}
                       </TableCell>
-                      <TableCell className="px-4 py-3 text-start">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleLogin(company.company_id)}
-                          disabled={isImpersonating === company.company_id}
-                        >
-                          {isImpersonating === company.company_id ? "Logging in..." : "Login"}
-                        </Button>
+                      <TableCell className="px-4 py-3 text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleLogin(company.company_id)}
+                            disabled={isImpersonating === company.company_id}
+                          >
+                            {isImpersonating === company.company_id ? "Logging in..." : "Login"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            onClick={() => setDeleteTarget(company)}
+                            disabled={isImpersonating === company.company_id}
+                          >
+                            Remove
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -147,6 +197,58 @@ export default function CompanyTable() {
           </div>
         </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => !isDeleting && setDeleteTarget(null)}
+          />
+          {/* Modal */}
+          <div className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+            {/* Warning Icon */}
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-error-50 dark:bg-error-500/10">
+              <svg className="h-7 w-7 text-error-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+            </div>
+
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+              Remove Company?
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+              You are about to permanently delete:
+            </p>
+            <p className="text-base font-semibold text-gray-800 dark:text-white mb-4">
+              &ldquo;{deleteTarget.company_name}&rdquo;
+            </p>
+            <p className="text-xs text-error-500 dark:text-error-400 mb-6">
+              This will delete ALL employees, payroll records, leaves, and user accounts for this company. This action cannot be undone.
+            </p>
+
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setDeleteTarget(null)}
+                disabled={isDeleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                className="flex-1"
+                onClick={handleDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Removing..." : "Yes, Remove"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
